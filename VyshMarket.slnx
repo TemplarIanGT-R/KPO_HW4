@@ -1,0 +1,13 @@
+<Solution>
+  <Project Path="Event/Event.csproj" Id="1ec1ce43-454e-4de9-816b-87249436b01b" />
+  <Project Path="OrdersService/OrdersService.Host/OrdersService.Host.csproj" />
+  <Project Path="OrdersService/OrdersService.Infrastructure/OrdersService.Infrastructure.csproj" />
+  <Project Path="OrdersService/OrdersService.Models/OrdersService.Models.csproj" />
+  <Project Path="OrdersService/OrdersService.Presentation/OrdersService.Presentation.csproj" />
+  <Project Path="OrdersService/OrdersService.UseCases/OrdersService.UseCases.csproj" />
+  <Project Path="PaymentService/PaymentService.Host/PaymentService.Host.csproj" />
+  <Project Path="PaymentService/PaymentService.Infrastructure/PaymentService.Infrastructure.csproj" />
+  <Project Path="PaymentService/PaymentService.Models/PaymentService.Models.csproj" />
+  <Project Path="PaymentService/PaymentService.Presentation/PaymentService.Presentation.csproj" />
+  <Project Path="PaymentService/PaymentService.UseCases/PaymentService.UseCases.csproj" />
+</Solution>
