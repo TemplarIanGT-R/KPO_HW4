@@ -1,4 +1,4 @@
-﻿namespace OrdersService.Models
+namespace OrdersService.Models
 {
     public sealed class Order
     {
@@ -21,7 +21,7 @@
         {
             if (Status == OrderStatus.Cancelled) return;
             if (Status != OrderStatus.New)
-                throw new InvalidOperationException($"Cannot finish order with status {Status}");
+                throw new InvalidOperationException($"Cannot cancel order with status {Status}");
             Status = OrderStatus.Cancelled;
         }
     }

@@ -1,4 +1,4 @@
-﻿using OrdersService.Models;
+using OrdersService.Models;
 using Event;
 using System.Text.Json;
 
@@ -32,6 +32,7 @@ public sealed class OrderUseCases(IOrderRepository orders, IOrdersUnitOfWork uow
 
         var outbox = new OutboxMessage
         {
+            MessageId = evt.MessageId,
             Topic = PaymentRequestedTopic,
             EventType = nameof(PaymentRequestedEvent),
             Payload = JsonSerializer.Serialize(evt)

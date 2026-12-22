@@ -1,4 +1,4 @@
-﻿using Event;
+using Event;
 using PaymentService.Models;
 using PaymentService.UseCases;
 using System.Text.Json;
@@ -69,6 +69,7 @@ public sealed class PaymentUseCases(IAccountRepository accounts, IPaymentsUnitOf
 
         var outbox = new OutboxMessage
         {
+            MessageId = resultEvt.MessageId,
             Topic = PaymentResultTopic,
             EventType = nameof(PaymentResultEvent),
             Payload = JsonSerializer.Serialize(resultEvt)

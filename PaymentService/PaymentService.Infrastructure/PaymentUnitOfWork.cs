@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using PaymentService.Models;
 using PaymentService.UseCases;
 
@@ -22,7 +22,8 @@ public sealed class PaymentsUnitOfWork(PaymentsDbContext db) : IPaymentsUnitOfWo
 
     public async Task CompleteInboxAsync(Guid messageId, CancellationToken ct = default)
     {
-        var msg = await db.InboxMessages.FirstOrDefaultAsync(x => x.MessageId == messageId, ct);
+        var msg = db.InboxMessages.Local.FirstOrDefault(x => x.MessageId == messageId)
+            ?? await db.InboxMessages.FirstOrDefaultAsync(x => x.MessageId == messageId, ct);
         if (msg is not null)
             msg.ProcessedAt = DateTimeOffset.UtcNow;
     }
