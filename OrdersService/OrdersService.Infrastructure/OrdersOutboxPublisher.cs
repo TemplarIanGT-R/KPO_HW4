@@ -1,0 +1,56 @@
+﻿using Confluent.Kafka;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
+
+namespace OrdersService.Infrastructure;
+
+public sealed class OrdersOutboxPublisher(
+    IServiceScopeFactory scopeFactory,
+    IConfiguration config,
+    ILogger<OrdersOutboxPublisher> logger) : BackgroundService
+{
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    {
+        var bootstrap = config["Kafka:BootstrapServers"] ?? "localhost:9092";
+        using var producer = new ProducerBuilder<string, string>(
+            new ProducerConfig { BootstrapServers = bootstrap }).Build();
+
+        while (!stoppingToken.IsCancellationRequested)
+        {
+            try
+            {
+                using var scope = scopeFactory.CreateScope();
+                var db = scope.ServiceProvider.GetRequiredService<OrdersDbContext>();
+
+                var batch = await db.OutboxMessages
+                    .Where(x => x.PublishedAt == default)
+                    .OrderBy(x => x.OccurredAt)
+                    .Take(20)
+                    .ToListAsync(stoppingToken);
+
+                foreach (var msg in batch)
+                {
+                    await producer.ProduceAsync(msg.Topic, new Message<string, string>
+                    {
+                        Key = msg.MessageId.ToString(),
+                        Value = msg.Payload
+                    }, stoppingToken);
+
+                    msg.PublishedAt = DateTimeOffset.UtcNow;
+                }
+
+                if (batch.Count > 0)
+                    await db.SaveChangesAsync(stoppingToken);
+            }
+            catch (Exception ex) when (!stoppingToken.IsCancellationRequested)
+            {
+                logger.LogError(ex, "Orders outbox publish error");
+            }
+
+            await Task.Delay(1000, stoppingToken);
+        }
+    }
+}
