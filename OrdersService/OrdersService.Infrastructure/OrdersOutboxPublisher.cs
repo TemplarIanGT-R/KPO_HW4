@@ -1,4 +1,4 @@
-﻿using Confluent.Kafka;
+using Confluent.Kafka;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -33,17 +33,26 @@ public sealed class OrdersOutboxPublisher(
 
                 foreach (var msg in batch)
                 {
-                    await producer.ProduceAsync(msg.Topic, new Message<string, string>
+                    try
                     {
-                        Key = msg.MessageId.ToString(),
-                        Value = msg.Payload
-                    }, stoppingToken);
+                        await producer.ProduceAsync(msg.Topic, new Message<string, string>
+                        {
+                            Key = msg.MessageId.ToString(),
+                            Value = msg.Payload
+                        }, stoppingToken);
 
-                    msg.PublishedAt = DateTimeOffset.UtcNow;
-                }
+                        msg.PublishedAt = DateTimeOffset.UtcNow;
+                        msg.LastError = null;
+                    }
+                    catch (Exception ex) when (!stoppingToken.IsCancellationRequested)
+                    {
+                        msg.RetryCount++;
+                        msg.LastError = ex.Message.Length <= 500 ? ex.Message : ex.Message[..500];
+                        logger.LogError(ex, "Failed to publish outbox message {MessageId}", msg.MessageId);
+                    }
 
-                if (batch.Count > 0)
                     await db.SaveChangesAsync(stoppingToken);
+                }
             }
             catch (Exception ex) when (!stoppingToken.IsCancellationRequested)
             {

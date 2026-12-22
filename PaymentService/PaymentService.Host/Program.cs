@@ -23,9 +23,6 @@ if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
-
-app.UseHttpsRedirection();
-
 using (var scope = app.Services.CreateScope())
 {
     scope.ServiceProvider.GetRequiredService<PaymentsDbContext>().Database.Migrate();
